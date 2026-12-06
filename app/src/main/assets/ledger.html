@@ -514,7 +514,7 @@ function settingsHTML(){
   '<div class="fld"><label for="s-phone">দোকানের ফোন (ইনভয়েসে যাবে)</label><input id="s-phone" type="tel" value="'+esc(m.phone)+'"></div>'+
   '<button type="submit" class="btn primary">সংরক্ষণ করুন</button></form>'+
   '<section class="panel"><h3>ডেটা</h3><p class="muted">'+esc(modeTxt)+'</p><div class="actions">'+
-  (dlCap?'<button type="button" class="btn" data-act="export">অর্ডার CSV নামান</button>':'')+
+  '<button type="button" class="btn" data-act="export">অর্ডার CSV কপি করুন</button>'+ 
   (hasDemo()?'<button type="button" class="btn danger" data-act="clear-demo" data-confirm="1">উদাহরণ ডেটা মুছুন</button>':'')+
   '</div></section>';
 }
@@ -801,9 +801,11 @@ function ordersCSV(){
   return '﻿'+rows.map(function(r){return r.map(function(v){var s=String(csvSafe(v)==null?'':csvSafe(v));return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',');}).join('\r\n');
 }
 async function exportCSV(){
-  if(!dlCap)return;
-  try{await dlCap.save({filename:'orders.csv',data:ordersCSV()});toast('ফাইল সেভ হয়েছে');}
-  catch(e){if(e&&e.code==='declined')return;toast('ফাইল সেভ করা যায়নি');}
+  var data=ordersCSV();
+  if(dlCap){try{await dlCap.save({filename:'orders.csv',data:data});toast('CSV ফাইল সেভ হয়েছে');return;}catch(e){if(e&&e.code==='declined')return;}}
+  var box=document.createElement('textarea');box.value=data;box.setAttribute('readonly','');box.style.position='fixed';box.style.opacity='0';document.body.appendChild(box);box.select();
+  var ok=false;try{ok=document.execCommand('copy');}catch(e){}document.body.removeChild(box);
+  toast(ok?'CSV কপি হয়েছে — Sheets-এ পেস্ট করুন':'CSV কপি করা যায়নি');
 }
 
 /* ---------- events ---------- */
